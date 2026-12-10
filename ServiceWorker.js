@@ -1,4 +1,4 @@
-const cacheName = "Desire-Tea Tiles-1.01";
+const cacheName = "Desire-Tea Tiles-1.02";
 const contentToCache = [
     "Build/Builds.loader.js",
     "Build/Builds.framework.js.unityweb",
