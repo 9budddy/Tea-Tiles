@@ -14,6 +14,22 @@
       #unity-canvas { width: 100% !important; height: 100% !important; display: block; touch-action: none; background: #22120B !important; }
 
       /* Loading screen: teacup instead of the Unity logo, cozy progress bar */
+      /* The game's serif font, for the loading screen text */
+      @font-face { font-family: 'TeaSerif'; src: url('TemplateData/DejaVuSerif-Bold.ttf'); font-display: swap; }
+      #loading-title {
+        font-family: 'TeaSerif', Georgia, serif;
+        color: #FAECD2; font-size: 30px; letter-spacing: 1px;
+        text-align: center; white-space: nowrap;
+        margin-bottom: 14px;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      }
+      #loading-text {
+        font-family: 'TeaSerif', Georgia, serif;
+        color: #E8D2B0; font-size: 14px;
+        text-align: center; white-space: nowrap;
+        margin-top: 12px; opacity: 0.85;
+      }
+
       #unity-logo {
         width: 110px !important; height: 172px !important;
         margin: 0 auto 18px auto !important;
@@ -34,6 +50,7 @@
         margin: 0 !important; padding: 0 !important;
         background: #FAECD2 !important;
         border-radius: 6px !important;
+        transition: width 0.25s ease-out;
       }
     </style>
     </style>
@@ -43,11 +60,13 @@
   <body>
     <div id="unity-container">
       <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
+   <div id="unity-loading-bar">
+        <div id="loading-title">Tea Tiles</div>
         <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
           <div id="unity-progress-bar-full"></div>
         </div>
+        <div id="loading-text">Brewing your tea…</div>
       </div>
       <div id="unity-warning"> </div>
     </div>
@@ -98,7 +117,7 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Desire",
         productName: "Tea Tiles",
-        productVersion: "1.032",
+        productVersion: "1.033",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
@@ -137,7 +156,13 @@
         createUnityInstance(canvas, config, (progress) => {
           progressBarFull.style.width = 100 * progress + "%";
         }).then((unityInstance) => {
-          loadingBar.style.display = "none";
+          // Finish the bar, hold a moment so it's seen full, then fade the loading screen out
+          progressBarFull.style.width = "100%";
+          setTimeout(function () {
+            loadingBar.style.transition = "opacity 0.35s";
+            loadingBar.style.opacity = "0";
+            setTimeout(function () { loadingBar.style.display = "none"; }, 350);
+          }, 300);
         }).catch((message) => {
           alert(message);
         });
