@@ -1,4 +1,4 @@
-const cacheName = "Desire-Tea Tiles-1.033";
+const cacheName = "Desire-Tea Tiles-1.035";
 const contentToCache = [
     "Build/Builds.loader.js",
     "Build/Builds.framework.js.unityweb",
@@ -10,7 +10,8 @@ const contentToCache = [
 
 self.addEventListener('install', function (e) {
     console.log('[Service Worker] Install');
-    
+    self.skipWaiting();   // a new version takes over immediately instead of waiting
+
     e.waitUntil((async function () {
       const cache = await caches.open(cacheName);
       console.log('[Service Worker] Caching all: app shell and content');
@@ -18,22 +19,42 @@ self.addEventListener('install', function (e) {
     })());
 });
 
-// Old versions' copies get deleted once a new version takes over
+// Old versions' copies get deleted, and the new worker takes control of open pages right away
 self.addEventListener('activate', function (e) {
     e.waitUntil((async function () {
       const names = await caches.keys();
       await Promise.all(names.filter(n => n !== cacheName).map(n => caches.delete(n)));
+      await self.clients.claim();
     })());
 });
 
 self.addEventListener('fetch', function (e) {
     const url = new URL(e.request.url);
-    // Only keep copies of our own game files. Login and Cloud Save always go to the internet.
+    // Login, Cloud Save and anything not from our site: always straight to the internet
     if (e.request.method !== 'GET' || url.origin !== self.location.origin) {
-        return;   // not handled here: the browser does a normal download
+        return;
     }
+
+    // The page and its manifest: internet first, so a new upload is seen on the next launch
+    const isPage = e.request.mode === 'navigate' || url.pathname.endsWith('/') ||
+                   url.pathname.endsWith('.html') || url.pathname.endsWith('.webmanifest');
+    if (isPage) {
+        e.respondWith((async function () {
+          const cache = await caches.open(cacheName);
+          try {
+            const fresh = await fetch(e.request, { cache: 'no-store' });
+            if (fresh.ok) { cache.put(e.request, fresh.clone()); }   // keep a copy for offline
+            return fresh;
+          } catch (err) {
+            return (await cache.match(e.request)) || Response.error();   // offline: use the saved page
+          }
+        })());
+        return;
+    }
+
+    // Game files: saved copy first (safe, because their names change every build)
     e.respondWith((async function () {
-      const cache = await caches.open(cacheName);   // this version's copies only
+      const cache = await caches.open(cacheName);
       let response = await cache.match(e.request);
       if (response) { return response; }
       response = await fetch(e.request);
