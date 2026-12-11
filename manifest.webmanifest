@@ -2,7 +2,7 @@
     "name": "Tea Tiles",
     "short_name": "Tea Tiles",
     "start_url": "index.html",
-    "id": "tea-tiles"
+    "id": "tea-tiles",
     "display": "fullscreen",
     "orientation": "landscape",
     "background_color": "#22120B",
