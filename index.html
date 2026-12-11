@@ -6,6 +6,13 @@
     <title>Tea Tiles</title>
     <link rel="shortcut icon" href="TeaTimeIcons/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <style>
+      /* Pin the page so iPhones can't scroll or zoom it (which makes taps miss) */
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; background: #22120B; }
+      body { position: fixed; inset: 0; }
+      #unity-container { position: fixed; inset: 0; width: 100%; height: 100%; }
+      #unity-canvas { width: 100% !important; height: 100% !important; display: block; touch-action: none; }
+    </style>
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
   </head>
@@ -67,7 +74,7 @@
         streamingAssetsUrl: "StreamingAssets",
         companyName: "Desire",
         productName: "Tea Tiles",
-        productVersion: "1.021",
+        productVersion: "1.022",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
@@ -91,6 +98,11 @@
         meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, interactive-widget=overlays-content';
         document.getElementsByTagName('head')[0].appendChild(meta);
       }
+
+      // After rotating, iPhones can leave the page shifted; snap it back once the rotation settles
+      function snapBack() { window.scrollTo(0, 0); }
+      window.addEventListener('orientationchange', function () { setTimeout(snapBack, 300); setTimeout(snapBack, 800); });
+      window.addEventListener('resize', snapBack);
 
 
       loadingBar.style.display = "block";
