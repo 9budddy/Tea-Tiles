@@ -2,7 +2,6 @@
     "name": "Tea Tiles",
     "short_name": "Tea Tiles",
     "start_url": "index.html",
-    "id": "tea-tiles",
     "display": "fullscreen",
     "orientation": "landscape",
     "background_color": "#22120B",
@@ -13,13 +12,13 @@
         "src": "TeaTimeIcons/icon_192.png",
         "sizes": "192x192",
         "type": "image/png",
-        "purpose": "any"
+        "purpose": "any maskable"
       },
       {
         "src": "TeaTimeIcons/icon_512.png",
         "sizes": "512x512",
         "type": "image/png",
-        "purpose": "any"
+        "purpose": "any maskable"
       }
     ]
   }
